@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0] — 2026-07-28
+
+### Changed
+
+- **TUI migrada a OpenTUI + SolidJS** — reemplazo completo del raw-mode ANSI por el framework OpenTUI (`@opentui/solid`, `@opentui/core`)
+- **Nuevo entrypoint TUI** — `packages/opencode/src/tui/index.tsx` + `app.tsx` con componentes declarativos
+- **Comandos ahora en `<autocomplete>` tipado** — `/help`, `/model`, `/media`, `/catalog`, `/providers`, `/status`, `/clear`, `/exit`
+- **Scrollback con `<Scrollbox>`** — historial de conversación con scroll virtual
+- **Status bar** — feedback visual del estado actual
+
+### Removed
+
+- **Raw-mode ANSI TUI** — reemplazado `interactive-input.ts` y `interactive.ts` (código legacy preservado, ya no se usa en runtime)
+
 ## [1.0.0] — 2026-07-28
 
 Initial release of **SMDIR** — Multimedia AI Inference Engine, forked from OpenCode v1.18.9.
