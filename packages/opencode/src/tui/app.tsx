@@ -14,8 +14,10 @@ import * as MediaProviderRegistry from "../tool/media/registry"
 import * as TextModels from "../tool/media/text-models"
 import { detectIntentWithLLM } from "../tool/media/agent"
 import { validateEnvironment } from "../tool/media/validator"
-import { formatDuration } from "../cli/utils"
+import { formatDuration, saveMediaData } from "../cli/utils"
 import os from "os"
+import path from "path"
+import fs from "fs"
 
 interface ThemeColors {
   background: RGBA
@@ -53,6 +55,7 @@ const COMMANDS = [
   { name: "providers", aliases: ["prov", "proveedores"], description: "List registered providers" },
   { name: "status", aliases: ["s", "info"], description: "Show system status" },
   { name: "clear", aliases: ["cls", "clean"], description: "Clear chat history" },
+  { name: "history", aliases: ["historial", "log"], description: "Show chat history" },
   { name: "exit", aliases: ["quit", "salir", "q"], description: "Exit SMDIR" },
 ]
 
@@ -270,6 +273,19 @@ export default function App(props: { theme: ThemeColors }) {
         }
         break
       }
+      case "history": {
+        const count = messages.length
+        if (count === 0) { addMessage("result", "No hay mensajes"); return }
+        let text = `Últimos ${count} mensajes:\n\n`
+        const recent = messages.slice(-20)
+        for (const msg of recent) {
+          const time = msg.timestamp.toLocaleTimeString()
+          const preview = msg.content.length > 80 ? msg.content.slice(0, 80) + "…" : msg.content
+          text += `${time} [${msg.role}] ${preview}\n`
+        }
+        addMessage("result", text)
+        break
+      }
       case "media": {
         const action = args[0] ?? "status"
         if (action === "list" || action === "ls") {
@@ -289,11 +305,36 @@ export default function App(props: { theme: ThemeColors }) {
     }
   }
 
+  function mediaDataToString(data: any): string {
+    if (!data) return ""
+    if (typeof data === "string") return data
+    if (data.type === "url") return data.url ?? ""
+    if (data.type === "base64") return "[base64 image]"
+    return String(data)
+  }
+
+  function resolveLocalFile(inputText: string): string | null {
+    const candidates = inputText.match(/[A-Za-z]:\\[^\s,;]+|~\\[^\s,;]+|\.[\\/][^\s,;]+|[^\s,;]+\.(png|jpg|jpeg|gif|bmp|webp|mp3|wav|flac|ogg|mp4|webm|avi|mov)/i)
+    if (!candidates) return null
+    const raw = candidates[0]!
+    if (raw.startsWith("~")) return raw.replace("~", os.homedir())
+    if (raw.startsWith(".") || raw.startsWith("\\") || raw.startsWith("/")) return path.resolve(raw)
+    try {
+      if (fs.existsSync(raw)) return path.resolve(raw)
+      const cwdPath = path.join(process.cwd(), raw)
+      if (fs.existsSync(cwdPath)) return cwdPath
+    } catch {}
+    return null
+  }
+
   async function processWithAgent(inputText: string) {
     setIsProcessing(true)
     try {
       const model = activeTextModel()
       if (!model) { addMessage("error", "No hay modelo de texto"); return }
+
+      const localFile = resolveLocalFile(inputText)
+      if (localFile) addMessage("system", `Archivo local detectado: ${localFile}`)
 
       const intent = await detectIntentWithLLM(inputText, model.id)
       if (intent.explanation) addMessage("assistant", intent.explanation)
@@ -302,28 +343,37 @@ export default function App(props: { theme: ThemeColors }) {
       const params = { ...intent.params } as Record<string, unknown>
       if (activeMediaModel()) { provider = activeMediaModel()!; params.model = provider }
 
+      if (localFile) params.image = localFile
+
       addMessage("system", `Generando ${intent.capability}...`)
 
       let result: any
       switch (intent.capability) {
         case "image": {
           result = await MediaProviderRegistry.generateImage({ prompt: intent.prompt, ...intent.params }, provider)
-          addMessage("result", `Imagen: ${result.images?.[0] ?? ""}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
+          const md = result.images?.[0]
+          const saved = md ? saveMediaData(md, "png", "smdir-img") : ""
+          addMessage("result", `Imagen guardada: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "video": {
           result = await MediaProviderRegistry.generateVideo({ prompt: intent.prompt, durationSeconds: (intent.params.duration as number) ?? 6, ...intent.params }, provider)
-          addMessage("result", `Video: ${result.video}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
+          const saved = result.video ? saveMediaData(result.video, "mp4", "smdir-video") : ""
+          addMessage("result", `Video guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "audio": {
           result = await MediaProviderRegistry.generateAudio({ prompt: intent.prompt, durationSeconds: (intent.params.duration as number) ?? 30, ...intent.params }, provider)
-          addMessage("result", `Audio: ${result.audio?.[0] ?? ""}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
+          const md = result.audio?.[0]
+          const saved = md ? saveMediaData(md, "mp3", "smdir-audio") : ""
+          addMessage("result", `Audio guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "tts": {
           result = await MediaProviderRegistry.synthesizeSpeech({ text: intent.prompt, ...intent.params }, provider)
-          addMessage("result", `Audio TTS: ${result.audio?.[0] ?? ""}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
+          const md = result.audio?.[0]
+          const saved = md ? saveMediaData(md, "mp3", "smdir-tts") : ""
+          addMessage("result", `Audio TTS guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "stt": {
@@ -354,22 +404,29 @@ export default function App(props: { theme: ThemeColors }) {
       switch (capability) {
         case "image": {
           result = await MediaProviderRegistry.generateImage({ prompt: inputText }, provider)
-          addMessage("result", `Imagen: ${result.images?.[0] ?? ""}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
+          const md = result.images?.[0]
+          const saved = md ? saveMediaData(md, "png", "smdir-img") : ""
+          addMessage("result", `Imagen guardada: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "video": {
           result = await MediaProviderRegistry.generateVideo({ prompt: inputText, durationSeconds: 6 }, provider)
-          addMessage("result", `Video: ${result.video}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
+          const saved = result.video ? saveMediaData(result.video, "mp4", "smdir-video") : ""
+          addMessage("result", `Video guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "audio": {
           result = await MediaProviderRegistry.generateAudio({ prompt: inputText, durationSeconds: 30 }, provider)
-          addMessage("result", `Audio: ${result.audio?.[0] ?? ""}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
+          const md = result.audio?.[0]
+          const saved = md ? saveMediaData(md, "mp3", "smdir-audio") : ""
+          addMessage("result", `Audio guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "tts": {
           result = await MediaProviderRegistry.synthesizeSpeech({ text: inputText }, provider)
-          addMessage("result", `Audio: ${result.audio?.[0] ?? ""}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
+          const md = result.audio?.[0]
+          const saved = md ? saveMediaData(md, "mp3", "smdir-tts") : ""
+          addMessage("result", `Audio TTS guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "stt": {
@@ -428,6 +485,10 @@ export default function App(props: { theme: ThemeColors }) {
       if (e.name === "ArrowDown") { e.preventDefault(); setAutocompleteSelected((s) => (s >= autocompleteItems().length - 1 ? 0 : s + 1)); return }
       if (e.name === "Enter" || e.name === "Tab") { e.preventDefault(); selectAutocompleteItem(); return }
       if (e.name === "Escape") { e.preventDefault(); setAutocompleteVisible(false); setAutocompleteItems([]); return }
+    }
+    if (e.name === "Enter" || e.name === "Return") {
+      e.preventDefault()
+      onInputSubmit()
     }
   }
 
