@@ -52,7 +52,9 @@ cli = registerModelCommand(cli) as typeof cli
 
 const args = process.argv.slice(2)
 if (args.length === 0) {
-  startSMDIRTui()
+  await startSMDIRTui()
 } else {
   cli.parse()
 }
+
+export {}

@@ -20,8 +20,8 @@ function findCommand() {
 
 const cmd = findCommand()
 const args = cmd === "bun"
-  ? [entryPoint, ...process.argv.slice(2)]
-  : ["tsx", entryPoint, ...process.argv.slice(2)]
+  ? ["run", "--conditions=browser", entryPoint, ...process.argv.slice(2)]
+  : ["tsx", "--conditions=browser", entryPoint, ...process.argv.slice(2)]
 
 const child = spawn(cmd, args, {
   stdio: "inherit",
