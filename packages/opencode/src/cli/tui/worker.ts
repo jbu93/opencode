@@ -11,6 +11,10 @@ import { AppRuntime } from "@/effect/app-runtime"
 import { Effect } from "effect"
 import { disposeAllInstancesAndEmitGlobalDisposed } from "@/server/global-lifecycle"
 
+// SMDIR: register media providers (NVIDIA, Fal, Ollama, Whisper, etc.) on this
+// worker process so registered tools can route inference to them at runtime.
+import "@/tool/media/autoload"
+
 Heap.start()
 
 const onUnhandledRejection = (_error: unknown) => {}

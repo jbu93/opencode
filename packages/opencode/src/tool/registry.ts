@@ -29,6 +29,7 @@ import { WebSearchTool } from "./websearch"
 import { LspTool } from "./lsp"
 import * as Truncate from "./truncate"
 import { ApplyPatchTool } from "./apply_patch"
+import { MediaTools } from "./media/tools"
 import { Glob } from "@opencode-ai/core/util/glob"
 import path from "path"
 import { pathToFileURL } from "url"
@@ -109,6 +110,12 @@ const layer = Layer.effect(
     const greptool = yield* GrepTool
     const patchtool = yield* ApplyPatchTool
     const skilltool = yield* SkillTool
+    const mediaImage = yield* MediaTools.MediaImageTool
+    const mediaVideo = yield* MediaTools.MediaVideoTool
+    const mediaAudio = yield* MediaTools.MediaAudioTool
+    const mediaTTS = yield* MediaTools.MediaTTSTool
+    const mediaSTT = yield* MediaTools.MediaSTTTool
+    const mediaCatalog = yield* MediaTools.MediaCatalogTool
     const agent = yield* Agent.Service
     const codeMode = flags.experimentalCodeMode ? yield* Effect.promise(() => import("./code-mode")) : undefined
     const codeModeTool = codeMode ? yield* codeMode.CodeModeTool : undefined
@@ -218,6 +225,12 @@ const layer = Layer.effect(
           question: Tool.init(question),
           lsp: Tool.init(lsptool),
           plan: Tool.init(plan),
+          "media_image_generate": Tool.init(mediaImage),
+          "media_video_generate": Tool.init(mediaVideo),
+          "media_audio_generate": Tool.init(mediaAudio),
+          "media_tts": Tool.init(mediaTTS),
+          "media_stt": Tool.init(mediaSTT),
+          "media_catalog_list": Tool.init(mediaCatalog),
           ...(codeModeTool ? { execute: Tool.init(codeModeTool) } : {}),
         })
 
@@ -238,6 +251,12 @@ const layer = Layer.effect(
             tool.search,
             tool.skill,
             tool.patch,
+            tool["media_image_generate"],
+            tool["media_video_generate"],
+            tool["media_audio_generate"],
+            tool["media_tts"],
+            tool["media_stt"],
+            tool["media_catalog_list"],
             ...(tool.execute ? [tool.execute] : []),
             ...(flags.experimentalLspTool ? [tool.lsp] : []),
             ...(flags.experimentalPlanMode && flags.client === "cli" ? [tool.plan] : []),
