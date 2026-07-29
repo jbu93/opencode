@@ -305,12 +305,13 @@ export default function App(props: { theme: ThemeColors }) {
     }
   }
 
-  function mediaDataToString(data: any): string {
-    if (!data) return ""
-    if (typeof data === "string") return data
-    if (data.type === "url") return data.url ?? ""
-    if (data.type === "base64") return "[base64 image]"
-    return String(data)
+  function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+    return Promise.race([
+      promise,
+      new Promise<T>((_, reject) =>
+        setTimeout(() => reject(new Error(`Timeout: ${label} no respondió en ${ms / 1000}s`)), ms)
+      ),
+    ])
   }
 
   function resolveLocalFile(inputText: string): string | null {
@@ -348,29 +349,42 @@ export default function App(props: { theme: ThemeColors }) {
       addMessage("system", `Generando ${intent.capability}...`)
 
       let result: any
+      const TIMEOUT = 120_000
       switch (intent.capability) {
         case "image": {
-          result = await MediaProviderRegistry.generateImage({ prompt: intent.prompt, ...intent.params }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.generateImage({ prompt: intent.prompt, ...intent.params }, provider),
+            TIMEOUT, "Generación de imagen",
+          )
           const md = result.images?.[0]
           const saved = md ? saveMediaData(md, "png", "smdir-img") : ""
           addMessage("result", `Imagen guardada: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "video": {
-          result = await MediaProviderRegistry.generateVideo({ prompt: intent.prompt, durationSeconds: (intent.params.duration as number) ?? 6, ...intent.params }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.generateVideo({ prompt: intent.prompt, durationSeconds: (intent.params.duration as number) ?? 6, ...intent.params }, provider),
+            TIMEOUT, "Generación de video",
+          )
           const saved = result.video ? saveMediaData(result.video, "mp4", "smdir-video") : ""
           addMessage("result", `Video guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "audio": {
-          result = await MediaProviderRegistry.generateAudio({ prompt: intent.prompt, durationSeconds: (intent.params.duration as number) ?? 30, ...intent.params }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.generateAudio({ prompt: intent.prompt, durationSeconds: (intent.params.duration as number) ?? 30, ...intent.params }, provider),
+            TIMEOUT, "Generación de audio",
+          )
           const md = result.audio?.[0]
           const saved = md ? saveMediaData(md, "mp3", "smdir-audio") : ""
           addMessage("result", `Audio guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "tts": {
-          result = await MediaProviderRegistry.synthesizeSpeech({ text: intent.prompt, ...intent.params }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.synthesizeSpeech({ text: intent.prompt, ...intent.params }, provider),
+            TIMEOUT, "Síntesis de voz",
+          )
           const md = result.audio?.[0]
           const saved = md ? saveMediaData(md, "mp3", "smdir-tts") : ""
           addMessage("result", `Audio TTS guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
@@ -379,13 +393,24 @@ export default function App(props: { theme: ThemeColors }) {
         case "stt": {
           const audioSource = (intent.params.audio as string) || intent.prompt.match(/https?:\/\/[^\s]+/)?.[0]
           if (!audioSource) { addMessage("error", "Incluye URL de audio"); return }
-          result = await MediaProviderRegistry.transcribeSpeech({ audio: audioSource, ...intent.params }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.transcribeSpeech({ audio: audioSource, ...intent.params }, provider),
+            TIMEOUT, "Transcripción de audio",
+          )
           addMessage("result", `Transcripción: ${result.text.slice(0, 500)}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
       }
     } catch (err) {
-      addMessage("error", err instanceof Error ? err.message : String(err))
+      const msg = err instanceof Error ? err.message : String(err)
+      addMessage("error", msg)
+      if (msg.toLowerCase().includes("model does not support image")) {
+        addMessage("system", "Usá /catalog para ver modelos que acepten imágenes. Ej: /media use ollama/llava")
+      } else if (msg.toLowerCase().includes("provider") || msg.toLowerCase().includes("not found")) {
+        addMessage("system", "Usá /providers para ver proveedores activos y /catalog para modelos disponibles")
+      } else if (msg.toLowerCase().includes("timeout")) {
+        addMessage("system", "El proveedor no respondió a tiempo. Verificá tu conexión o probá otro modelo con /catalog")
+      }
     } finally {
       setIsProcessing(false)
     }
@@ -401,29 +426,42 @@ export default function App(props: { theme: ThemeColors }) {
       addMessage("system", `Generando ${capability}...`)
 
       let result: any
+      const TIMEOUT = 120_000
       switch (capability) {
         case "image": {
-          result = await MediaProviderRegistry.generateImage({ prompt: inputText }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.generateImage({ prompt: inputText }, provider),
+            TIMEOUT, "Generación de imagen",
+          )
           const md = result.images?.[0]
           const saved = md ? saveMediaData(md, "png", "smdir-img") : ""
           addMessage("result", `Imagen guardada: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "video": {
-          result = await MediaProviderRegistry.generateVideo({ prompt: inputText, durationSeconds: 6 }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.generateVideo({ prompt: inputText, durationSeconds: 6 }, provider),
+            TIMEOUT, "Generación de video",
+          )
           const saved = result.video ? saveMediaData(result.video, "mp4", "smdir-video") : ""
           addMessage("result", `Video guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "audio": {
-          result = await MediaProviderRegistry.generateAudio({ prompt: inputText, durationSeconds: 30 }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.generateAudio({ prompt: inputText, durationSeconds: 30 }, provider),
+            TIMEOUT, "Generación de audio",
+          )
           const md = result.audio?.[0]
           const saved = md ? saveMediaData(md, "mp3", "smdir-audio") : ""
           addMessage("result", `Audio guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
         case "tts": {
-          result = await MediaProviderRegistry.synthesizeSpeech({ text: inputText }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.synthesizeSpeech({ text: inputText }, provider),
+            TIMEOUT, "Síntesis de voz",
+          )
           const md = result.audio?.[0]
           const saved = md ? saveMediaData(md, "mp3", "smdir-tts") : ""
           addMessage("result", `Audio TTS guardado: ${saved}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
@@ -432,13 +470,20 @@ export default function App(props: { theme: ThemeColors }) {
         case "stt": {
           const audioSource = inputText.match(/https?:\/\/[^\s]+/)?.[0]
           if (!audioSource) { addMessage("error", "Incluye URL de audio"); return }
-          result = await MediaProviderRegistry.transcribeSpeech({ audio: audioSource }, provider)
+          result = await withTimeout(
+            MediaProviderRegistry.transcribeSpeech({ audio: audioSource }, provider),
+            TIMEOUT, "Transcripción de audio",
+          )
           addMessage("result", `Transcripción: ${result.text.slice(0, 500)}`, { provider: result.provider, model: result.model, durationMs: result.durationMs })
           break
         }
       }
     } catch (err) {
-      addMessage("error", err instanceof Error ? err.message : String(err))
+      const msg = err instanceof Error ? err.message : String(err)
+      addMessage("error", msg)
+      if (msg.toLowerCase().includes("timeout")) {
+        addMessage("system", "El proveedor no respondió a tiempo. Verificá tu conexión o probá otro modelo con /catalog")
+      }
     } finally {
       setIsProcessing(false)
     }
