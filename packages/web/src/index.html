@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SMDIR — Free, open-source multimedia AI inference. Generate images, video, audio and speech from any model provider." />
+  <title>SMDIR — Multimedia AI Inference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── HEADER ──────────────────────────────────────────── -->
+  <header class="header" id="header">
+    <nav class="nav container">
+      <a href="#" class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">SMDIR</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#studio">Studio</a></li>
+        <li><a href="#providers">Providers</a></li>
+        <li><a href="#docs">Docs</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="https://github.com/your-org/smdir" class="btn btn-ghost" target="_blank">GitHub ↗</a>
+        <a href="#studio" class="btn btn-primary">Open Studio</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ─── HERO ─────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-glow glow-1"></div>
+    <div class="hero-glow glow-2"></div>
+    <div class="hero-glow glow-3"></div>
+    <div class="container hero-inner">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Open Source · Free Forever
+      </div>
+      <h1 class="hero-title">
+        Multimedia AI<br />
+        <span class="gradient-text">Inference Studio</span>
+      </h1>
+      <p class="hero-subtitle">
+        Generate images, video, audio, and speech with any AI model provider — from a single
+        unified interface. Free fork of OpenCode, built for the generative media era.
+      </p>
+      <div class="hero-actions">
+        <a href="#studio" class="btn btn-primary btn-lg">
+          <span>Launch Studio</span>
+          <span class="btn-arrow">→</span>
+        </a>
+        <a href="#" class="btn btn-outline btn-lg">
+          <span>npm install smdir</span>
+        </a>
+      </div>
+      <div class="hero-providers">
+        <span class="providers-label">Powered by</span>
+        <div class="providers-list">
+          <span class="provider-chip">Replicate</span>
+          <span class="provider-chip">Cloudflare AI</span>
+          <span class="provider-chip">Gemini / Veo</span>
+          <span class="provider-chip">Nvidia NIM</span>
+          <span class="provider-chip">Ollama</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── MODALITY TABS ────────────────────────────────────── -->
+  <section class="modalities container" id="features">
+    <div class="section-header">
+      <h2>Every Modality. One Tool.</h2>
+      <p>SMDIR provides a unified interface across all generative media types.</p>
+    </div>
+    <div class="modality-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="image" role="tab" aria-selected="true">
+        <span class="tab-icon">🖼</span> Images
+      </button>
+      <button class="tab-btn" data-tab="video" role="tab">
+        <span class="tab-icon">🎬</span> Video
+      </button>
+      <button class="tab-btn" data-tab="audio" role="tab">
+        <span class="tab-icon">🎵</span> Audio
+      </button>
+      <button class="tab-btn" data-tab="tts" role="tab">
+        <span class="tab-icon">🎙</span> Speech
+      </button>
+      <button class="tab-btn" data-tab="stt" role="tab">
+        <span class="tab-icon">👂</span> Transcribe
+      </button>
+    </div>
+
+    <div class="tab-panels">
+      <!-- IMAGE -->
+      <div class="tab-panel active" id="tab-image">
+        <div class="tab-content">
+          <div class="tab-info">
+            <h3>Image Generation</h3>
+            <p>Text-to-image, image-to-image, inpainting and upscaling. Use FLUX, Imagen 3, SDXL and more.</p>
+            <ul class="feature-list">
+              <li>✦ FLUX 1.1 Pro, Schnell, Dev</li>
+              <li>✦ Google Imagen 3</li>
+              <li>✦ Stable Diffusion XL</li>
+              <li>✦ Inpainting with masks</li>
+              <li>✦ Aspect ratio control</li>
+            </ul>
+            <div class="code-snippet">
+              <code>smdir image generate \<br/>
+&nbsp;&nbsp;--prompt "a neon cyberpunk city" \<br/>
+&nbsp;&nbsp;--provider replicate \<br/>
+&nbsp;&nbsp;--model flux-1.1-pro \<br/>
+&nbsp;&nbsp;--aspect 16:9</code>
+            </div>
+          </div>
+          <div class="tab-preview">
+            <div class="preview-card">
+              <div class="preview-img img-gradient-1"></div>
+              <div class="preview-meta">
+                <span class="preview-model">FLUX 1.1 Pro</span>
+                <span class="preview-time">2.4s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIDEO -->
+      <div class="tab-panel" id="tab-video">
+        <div class="tab-content">
+          <div class="tab-info">
+            <h3>Video Generation</h3>
+            <p>Text-to-video and image-to-video. Generate cinematic clips with Veo 2, MiniMax, Luma Ray and Cosmos.</p>
+            <ul class="feature-list">
+              <li>✦ Google Veo 2.0</li>
+              <li>✦ MiniMax Video-01</li>
+              <li>✦ Luma Ray</li>
+              <li>✦ Nvidia Cosmos 1.0</li>
+              <li>✦ Image-to-video</li>
+            </ul>
+            <div class="code-snippet">
+              <code>smdir video generate \<br/>
+&nbsp;&nbsp;--prompt "ocean waves at sunset" \<br/>
+&nbsp;&nbsp;--provider gemini \<br/>
+&nbsp;&nbsp;--duration 8 \<br/>
+&nbsp;&nbsp;--aspect 16:9</code>
+            </div>
+          </div>
+          <div class="tab-preview">
+            <div class="preview-card">
+              <div class="preview-img img-gradient-2"></div>
+              <div class="preview-meta">
+                <span class="preview-model">Veo 2.0</span>
+                <span class="preview-time">48s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUDIO -->
+      <div class="tab-panel" id="tab-audio">
+        <div class="tab-content">
+          <div class="tab-info">
+            <h3>Audio & Music Generation</h3>
+            <p>Generate original music, sound effects and audio from text descriptions. Set BPM, key and duration.</p>
+            <ul class="feature-list">
+              <li>✦ Meta MusicGen (stereo)</li>
+              <li>✦ Bark — voice + sounds</li>
+              <li>✦ BPM and key control</li>
+              <li>✦ MP3, WAV, FLAC output</li>
+              <li>✦ Audio continuation</li>
+            </ul>
+            <div class="code-snippet">
+              <code>smdir audio generate \<br/>
+&nbsp;&nbsp;--prompt "lo-fi hip hop beat" \<br/>
+&nbsp;&nbsp;--provider replicate \<br/>
+&nbsp;&nbsp;--duration 60 \<br/>
+&nbsp;&nbsp;--bpm 90</code>
+            </div>
+          </div>
+          <div class="tab-preview">
+            <div class="preview-card preview-audio">
+              <div class="waveform">
+                <div class="wave-bar" style="--h:40%"></div>
+                <div class="wave-bar" style="--h:70%"></div>
+                <div class="wave-bar" style="--h:55%"></div>
+                <div class="wave-bar" style="--h:90%"></div>
+                <div class="wave-bar" style="--h:45%"></div>
+                <div class="wave-bar" style="--h:80%"></div>
+                <div class="wave-bar" style="--h:35%"></div>
+                <div class="wave-bar" style="--h:65%"></div>
+                <div class="wave-bar" style="--h:75%"></div>
+                <div class="wave-bar" style="--h:50%"></div>
+                <div class="wave-bar" style="--h:85%"></div>
+                <div class="wave-bar" style="--h:40%"></div>
+                <div class="wave-bar" style="--h:60%"></div>
+                <div class="wave-bar" style="--h:95%"></div>
+                <div class="wave-bar" style="--h:55%"></div>
+                <div class="wave-bar" style="--h:70%"></div>
+                <div class="wave-bar" style="--h:45%"></div>
+                <div class="wave-bar" style="--h:80%"></div>
+                <div class="wave-bar" style="--h:60%"></div>
+                <div class="wave-bar" style="--h:40%"></div>
+              </div>
+              <div class="preview-meta">
+                <span class="preview-model">MusicGen Stereo</span>
+                <span class="preview-time">60s audio</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TTS -->
+      <div class="tab-panel" id="tab-tts">
+        <div class="tab-content">
+          <div class="tab-info">
+            <h3>Text-to-Speech</h3>
+            <p>Natural-sounding speech synthesis with voice cloning. Multilingual support across 20+ languages.</p>
+            <ul class="feature-list">
+              <li>✦ XTTS v2 — voice cloning</li>
+              <li>✦ Gemini 2.5 Flash TTS</li>
+              <li>✦ 20+ languages</li>
+              <li>✦ Speed & pitch control</li>
+              <li>✦ Multi-speaker support</li>
+            </ul>
+            <div class="code-snippet">
+              <code>smdir tts \<br/>
+&nbsp;&nbsp;--text "Hello, world!" \<br/>
+&nbsp;&nbsp;--voice Puck \<br/>
+&nbsp;&nbsp;--provider gemini \<br/>
+&nbsp;&nbsp;--language en</code>
+            </div>
+          </div>
+          <div class="tab-preview">
+            <div class="preview-card preview-tts">
+              <div class="tts-visual">
+                <div class="tts-wave">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <p class="tts-text">"Hello, world!"</p>
+              </div>
+              <div class="preview-meta">
+                <span class="preview-model">Gemini TTS</span>
+                <span class="preview-time">0.8s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STT -->
+      <div class="tab-panel" id="tab-stt">
+        <div class="tab-content">
+          <div class="tab-info">
+            <h3>Speech-to-Text</h3>
+            <p>Accurate multilingual transcription and translation. Word-level timestamps for subtitles and editors.</p>
+            <ul class="feature-list">
+              <li>✦ OpenAI Whisper (all sizes)</li>
+              <li>✦ 99 languages supported</li>
+              <li>✦ Auto-translate to English</li>
+              <li>✦ Word-level timestamps</li>
+              <li>✦ Local via Ollama</li>
+            </ul>
+            <div class="code-snippet">
+              <code>smdir stt \<br/>
+&nbsp;&nbsp;--file interview.mp3 \<br/>
+&nbsp;&nbsp;--provider cloudflare \<br/>
+&nbsp;&nbsp;--timestamps \<br/>
+&nbsp;&nbsp;--translate</code>
+            </div>
+          </div>
+          <div class="tab-preview">
+            <div class="preview-card preview-stt">
+              <div class="stt-segments">
+                <div class="stt-seg"><span class="stt-ts">[0.00s]</span> Hello, welcome to the demo.</div>
+                <div class="stt-seg"><span class="stt-ts">[1.82s]</span> This is SMDIR transcription.</div>
+                <div class="stt-seg"><span class="stt-ts">[4.10s]</span> Powered by Whisper large v3.</div>
+              </div>
+              <div class="preview-meta">
+                <span class="preview-model">Whisper Large v3</span>
+                <span class="preview-time">1.2s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── LIVE STUDIO ──────────────────────────────────────── -->
+  <section class="studio" id="studio">
+    <div class="container">
+      <div class="section-header">
+        <h2>Live Studio</h2>
+        <p>Configure your API keys and generate media directly in the browser.</p>
+      </div>
+
+      <div class="studio-layout">
+
+        <!-- Sidebar: Config -->
+        <aside class="studio-sidebar" id="studio-sidebar">
+          <div class="sidebar-section">
+            <h4 class="sidebar-title">Provider</h4>
+            <select class="select" id="studio-provider">
+              <option value="replicate">Replicate</option>
+              <option value="cloudflare">Cloudflare AI</option>
+              <option value="gemini" selected>Gemini</option>
+              <option value="nvidia">Nvidia NIM</option>
+              <option value="ollama">Ollama (local)</option>
+            </select>
+          </div>
+
+          <div class="sidebar-section">
+            <h4 class="sidebar-title">API Key</h4>
+            <div class="api-key-row">
+              <input type="password" class="input" id="studio-apikey" placeholder="Enter API key…" autocomplete="off" />
+              <button class="btn btn-sm btn-ghost" id="btn-toggle-key" title="Show/hide key">👁</button>
+            </div>
+            <p class="sidebar-hint">Stored only in this session. Never sent to our servers.</p>
+          </div>
+
+          <div class="sidebar-section">
+            <h4 class="sidebar-title">Modality</h4>
+            <div class="modality-pills" role="group">
+              <button class="pill active" data-modality="image" id="pill-image">🖼 Image</button>
+              <button class="pill" data-modality="video" id="pill-video">🎬 Video</button>
+              <button class="pill" data-modality="audio" id="pill-audio">🎵 Audio</button>
+              <button class="pill" data-modality="tts" id="pill-tts">🎙 TTS</button>
+              <button class="pill" data-modality="stt" id="pill-stt">👂 STT</button>
+            </div>
+          </div>
+
+          <div class="sidebar-section" id="params-image">
+            <h4 class="sidebar-title">Image Options</h4>
+            <label class="field-label">Aspect Ratio</label>
+            <select class="select" id="img-aspect">
+              <option value="1:1">1:1 Square</option>
+              <option value="16:9" selected>16:9 Landscape</option>
+              <option value="9:16">9:16 Portrait</option>
+              <option value="4:3">4:3</option>
+              <option value="3:4">3:4</option>
+            </select>
+            <label class="field-label mt">Steps</label>
+            <input type="range" class="range" id="img-steps" min="10" max="50" value="28" />
+            <div class="range-value"><span id="img-steps-val">28</span> steps</div>
+          </div>
+
+          <div class="sidebar-section hidden" id="params-video">
+            <h4 class="sidebar-title">Video Options</h4>
+            <label class="field-label">Duration (seconds)</label>
+            <input type="range" class="range" id="vid-duration" min="2" max="10" value="6" step="1" />
+            <div class="range-value"><span id="vid-duration-val">6</span>s</div>
+            <label class="field-label mt">Aspect Ratio</label>
+            <select class="select" id="vid-aspect">
+              <option value="16:9" selected>16:9</option>
+              <option value="9:16">9:16</option>
+              <option value="1:1">1:1</option>
+            </select>
+          </div>
+
+          <div class="sidebar-section hidden" id="params-audio">
+            <h4 class="sidebar-title">Audio Options</h4>
+            <label class="field-label">Duration (seconds)</label>
+            <input type="range" class="range" id="aud-duration" min="5" max="120" value="30" step="5" />
+            <div class="range-value"><span id="aud-duration-val">30</span>s</div>
+            <label class="field-label mt">BPM (optional)</label>
+            <input type="number" class="input" id="aud-bpm" placeholder="e.g. 90" min="60" max="180" />
+          </div>
+
+          <div class="sidebar-section hidden" id="params-tts">
+            <h4 class="sidebar-title">TTS Options</h4>
+            <label class="field-label">Voice</label>
+            <input type="text" class="input" id="tts-voice" placeholder="e.g. Puck, nova, alloy…" />
+            <label class="field-label mt">Language</label>
+            <select class="select" id="tts-lang">
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="pt">Portuguese</option>
+              <option value="ja">Japanese</option>
+              <option value="zh">Chinese</option>
+            </select>
+          </div>
+
+          <div class="sidebar-section hidden" id="params-stt">
+            <h4 class="sidebar-title">STT Options</h4>
+            <label class="field-label">Audio URL</label>
+            <input type="url" class="input" id="stt-url" placeholder="https://…/audio.mp3" />
+            <label class="field-label mt">Language Hint</label>
+            <input type="text" class="input" id="stt-lang" placeholder="en, es, fr (optional)" />
+            <div class="checkbox-row">
+              <input type="checkbox" id="stt-translate" />
+              <label for="stt-translate">Translate to English</label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main: Prompt + Output -->
+        <main class="studio-main">
+          <div class="prompt-area" id="prompt-area">
+            <textarea
+              class="prompt-input"
+              id="studio-prompt"
+              placeholder="Describe what you want to generate…"
+              rows="3"
+            ></textarea>
+            <div class="prompt-actions">
+              <span class="prompt-hint" id="prompt-hint">↑ Describe your image</span>
+              <button class="btn btn-primary btn-generate" id="btn-generate">
+                <span class="generate-icon">◈</span>
+                <span class="generate-label">Generate</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Output area -->
+          <div class="output-area" id="output-area">
+            <div class="output-placeholder" id="output-placeholder">
+              <div class="placeholder-icon">◈</div>
+              <p>Your generated media will appear here</p>
+              <p class="placeholder-hint">Configure a provider and enter a prompt above</p>
+            </div>
+
+            <!-- Generated image result -->
+            <div class="output-result hidden" id="output-result">
+              <div class="result-header">
+                <div class="result-badges">
+                  <span class="badge" id="result-provider">—</span>
+                  <span class="badge badge-dim" id="result-model">—</span>
+                  <span class="badge badge-dim" id="result-time">—</span>
+                </div>
+                <div class="result-actions">
+                  <button class="btn btn-sm btn-ghost" id="btn-copy-url" title="Copy URL">📋 Copy</button>
+                  <button class="btn btn-sm btn-ghost" id="btn-download" title="Download">⬇ Download</button>
+                </div>
+              </div>
+
+              <!-- Image output -->
+              <div id="output-image" class="output-media hidden">
+                <img id="result-img" src="" alt="Generated image" class="result-image" />
+              </div>
+
+              <!-- Text output (STT / TTS fallback) -->
+              <div id="output-text" class="output-media hidden">
+                <pre class="result-text" id="result-text"></pre>
+              </div>
+
+              <!-- Video output -->
+              <div id="output-video" class="output-media hidden">
+                <video id="result-video" controls class="result-video"></video>
+              </div>
+
+              <!-- Audio output -->
+              <div id="output-audio-player" class="output-media hidden">
+                <audio id="result-audio" controls class="result-audio"></audio>
+              </div>
+
+              <!-- URL output (when we only have a URL) -->
+              <div id="output-url" class="output-media hidden">
+                <div class="url-result">
+                  <span class="url-icon">🔗</span>
+                  <a id="result-url" href="#" target="_blank" class="result-url-link"></a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Loading state -->
+            <div class="output-loading hidden" id="output-loading">
+              <div class="loading-spinner"></div>
+              <p class="loading-text" id="loading-text">Generating…</p>
+              <p class="loading-subtext">This may take a few moments</p>
+            </div>
+
+            <!-- Error state -->
+            <div class="output-error hidden" id="output-error">
+              <div class="error-icon">⚠</div>
+              <p class="error-message" id="error-message">Something went wrong</p>
+              <button class="btn btn-sm btn-ghost" id="btn-retry">Try again</button>
+            </div>
+          </div>
+        </main>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PROVIDERS GRID ───────────────────────────────────── -->
+  <section class="providers-section" id="providers">
+    <div class="container">
+      <div class="section-header">
+        <h2>Supported Providers</h2>
+        <p>Swap providers without changing your workflow.</p>
+      </div>
+      <div class="providers-grid">
+
+        <div class="provider-card">
+          <div class="provider-logo provider-logo-replicate">R</div>
+          <h3>Replicate</h3>
+          <p>Access FLUX, MusicGen, Whisper, XTTS and thousands of community models.</p>
+          <div class="provider-caps">
+            <span class="cap">🖼 Image</span>
+            <span class="cap">🎬 Video</span>
+            <span class="cap">🎵 Audio</span>
+            <span class="cap">🎙 TTS</span>
+            <span class="cap">👂 STT</span>
+          </div>
+        </div>
+
+        <div class="provider-card">
+          <div class="provider-logo provider-logo-cf">CF</div>
+          <h3>Cloudflare AI</h3>
+          <p>Serverless inference at the edge. FLUX Schnell, Whisper large v3 and more.</p>
+          <div class="provider-caps">
+            <span class="cap">🖼 Image</span>
+            <span class="cap">🎵 Audio</span>
+            <span class="cap">👂 STT</span>
+          </div>
+        </div>
+
+        <div class="provider-card featured">
+          <div class="provider-badge">Recommended</div>
+          <div class="provider-logo provider-logo-gemini">G</div>
+          <h3>Google Gemini</h3>
+          <p>Imagen 3 for images, Veo 2 for video, and Gemini 2.5 Flash for speech.</p>
+          <div class="provider-caps">
+            <span class="cap">🖼 Image</span>
+            <span class="cap">🎬 Video</span>
+            <span class="cap">🎙 TTS</span>
+            <span class="cap">👂 STT</span>
+          </div>
+        </div>
+
+        <div class="provider-card">
+          <div class="provider-logo provider-logo-nvidia">N</div>
+          <h3>Nvidia NIM</h3>
+          <p>FLUX Dev and Cosmos 1.0 for high-quality image and video generation.</p>
+          <div class="provider-caps">
+            <span class="cap">🖼 Image</span>
+            <span class="cap">🎬 Video</span>
+          </div>
+        </div>
+
+        <div class="provider-card">
+          <div class="provider-logo provider-logo-ollama">O</div>
+          <h3>Ollama (Local)</h3>
+          <p>Run vision models and Whisper locally. No API key required. 100% private.</p>
+          <div class="provider-caps">
+            <span class="cap">🖼 Vision</span>
+            <span class="cap">👂 STT</span>
+            <span class="cap cap-local">📦 Local</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── QUICK START ──────────────────────────────────────── -->
+  <section class="quickstart" id="docs">
+    <div class="container">
+      <div class="section-header">
+        <h2>Get Started in Seconds</h2>
+        <p>Install, configure, and generate your first media.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Install</h4>
+            <div class="code-block">
+              <code>npm install -g smdir</code>
+              <button class="copy-btn" data-code="npm install -g smdir">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Configure</h4>
+            <div class="code-block">
+              <code>export REPLICATE_API_TOKEN=r8_...</code>
+              <button class="copy-btn" data-code="export REPLICATE_API_TOKEN=r8_...">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Generate</h4>
+            <div class="code-block">
+              <code>smdir image generate --prompt "a cyberpunk city at dusk"</code>
+              <button class="copy-btn" data-code='smdir image generate --prompt "a cyberpunk city at dusk"'>Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ───────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">SMDIR</span>
+        <p class="footer-tagline">Open-source multimedia AI inference toolkit</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>Product</h5>
+          <a href="#features">Features</a>
+          <a href="#studio">Studio</a>
+          <a href="#providers">Providers</a>
+          <a href="#docs">Docs</a>
+        </div>
+        <div class="footer-col">
+          <h5>Providers</h5>
+          <a href="https://replicate.com" target="_blank">Replicate</a>
+          <a href="https://developers.cloudflare.com/workers-ai/" target="_blank">Cloudflare AI</a>
+          <a href="https://ai.google.dev" target="_blank">Google Gemini</a>
+          <a href="https://ollama.com" target="_blank">Ollama</a>
+        </div>
+        <div class="footer-col">
+          <h5>Community</h5>
+          <a href="https://github.com/your-org/smdir" target="_blank">GitHub</a>
+          <a href="#">Discord</a>
+          <a href="#">Contributing</a>
+          <a href="#">License (MIT)</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom container">
+      <p>Built with ❤️ on top of <a href="https://github.com/opencode-ai/opencode" target="_blank">OpenCode</a> · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

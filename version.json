@@ -1,0 +1,8 @@
+{
+  "smdir": "1.0.0",
+  "fork": "opencode",
+  "forkVersion": "1.18.9",
+  "build": 1,
+  "date": "2026-07-28",
+  "description": "SMDIR — Multimedia AI Inference Engine fork of OpenCode"
+}
